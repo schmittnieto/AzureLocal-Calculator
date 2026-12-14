@@ -413,7 +413,7 @@
           <div class="grid">
             <div class="f" data-cost="avd"><label for="alc-avdV">AVD vCPUs</label><input type="number" id="alc-avdV" min="0" step="1" placeholder="0"></div>
             <div class="f" data-cost="avd"><label for="alc-avdH">AVD hours per month</label><input type="number" id="alc-avdH" value="280" min="1" max="730" step="1"></div>
-            <div class="f" data-cost="sql"><label for="alc-sqlV">SQL Managed Instance vCores</label><input type="number" id="alc-sqlV" min="0" step="1" placeholder="0"></div>
+            <div class="f" data-cost="sql"><label for="alc-sqlV">Azure Arc-enabled SQL Managed Instance vCores</label><input type="number" id="alc-sqlV" min="0" step="1" placeholder="0"></div>
             <div class="f" data-cost="sql"><label for="alc-sqlH">SQL MI hours per month</label><input type="number" id="alc-sqlH" value="730" min="1" max="730" step="1"></div>
             <div class="f" data-cost="sql"><label for="alc-sqlTier">SQL MI tier</label><select id="alc-sqlTier"><option>General Purpose</option><option>Business Critical</option></select></div>
             <div class="f" data-cost="sql"><label for="alc-sqlLic">SQL MI licensing</label><select id="alc-sqlLic"><option>License Included</option><option>Azure Hybrid Benefit</option></select></div>
@@ -425,14 +425,14 @@
       <div class="out" id="alc-costOut"></div>
     </div>
     <details class="notes in"><summary>Notes and disclaimers for cost</summary><div>
-      <p><strong>What the estimate includes.</strong> The cost step is for information only. It covers the infrastructure price (nodes and switches, one-time), the license price (host fee and Windows Server), the SAN system for the L2 models (array price one-time, support monthly), related costs for external services such as backup or security software, and the Azure Virtual Desktop and SQL Managed Instance usage. Real costs vary with vendor quotes, hardware configurations and licensing agreements.</p>
+      <p><strong>What the estimate includes.</strong> The cost step is for information only. It covers the infrastructure price (nodes and switches, one-time), the license price (host fee and Windows Server), the SAN system for the L2 models (array price one-time, support monthly), related costs for external services such as backup or security software, and the Azure Virtual Desktop and Azure Arc-enabled SQL Managed Instance usage. Real costs vary with vendor quotes, hardware configurations and licensing agreements.</p>
       <p><strong>Deployment models.</strong> L1 applies to cloud-connected hyperconverged deployments without external storage. L2 applies to disaggregated deployments with SAN storage (up to 64 machines), to hyperconverged deployments with external storage and to multi-rack. Both L2 cases use the 20.10 per core per month host fee. An Azure Local OEM license with external storage uses the listed 10 per core per month special rate. L3 applies to disconnected operations with a locally hosted control plane. Microsoft does not publish an L3 host fee, so the calculator needs a planning rate or an account-specific quote from you. L3 is licensed per physical core on an annual capacity term, billed monthly, and includes the cores of the dedicated management cluster that runs the control plane. That is why the management cluster nodes and cores are added and no trial is applied to the L3 host fee. See the <a href="https://azure.microsoft.com/en-us/pricing/details/azure-local/#pricing" target="_blank" rel="noopener">Azure Local pricing page</a>, the <a href="https://learn.microsoft.com/en-us/azure/azure-local/overview/disaggregated-overview" target="_blank" rel="noopener">disaggregated deployment overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview" target="_blank" rel="noopener">disconnected operations overview</a>.</p>
       <p><strong>Currency.</strong> The fixed Azure rates are treated as amounts in the selected currency. Choosing a currency does not convert anything.</p>
       <p><strong>Free trial.</strong> Azure Local host fees and the Windows Server subscription are free for the first 60 days after registration. The term totals subtract two months of the eligible fees when the trial option is on.</p>
       <p><strong>Azure Hybrid Benefit.</strong> Azure Hybrid Benefit can waive the Azure Local host fee only for L1 cloud-connected hyperconverged deployments without external storage. It does not waive the L2 host fee, including disaggregated deployments with SAN storage, or the L3 host fee, but it can still cover Windows Server VMs. Eligible customers can exchange Windows Server Datacenter core licenses with active Software Assurance through Enterprise Agreement or CSP to waive the L1 host fee and the Windows Server subscription. See the <a href="https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/EAEAS" target="_blank" rel="noopener">Microsoft Product Terms (EA/CSP)</a>, the <a href="https://www.microsoft.com/licensing/terms/productoffering/WindowsServerStandardDatacenterEssentials/SS" target="_blank" rel="noopener">Product Terms for Windows Server</a> and <a href="https://learn.microsoft.com/en-us/windows-server/get-started/azure-hybrid-benefit?tabs=azure-local#getting-azure-hybrid-benefit" target="_blank" rel="noopener">Azure Hybrid Benefit for Windows Server</a>. The Product Terms override general documentation.</p>
       <p><strong>Windows Server license.</strong> By default a Windows Server guest fee of 23.30 per core per month applies, unless you waive it or enter custom pricing per node. Confirm eligibility and final costs with your licensing provider.</p>
       <p><strong>Related costs.</strong> The related costs are split into backup, logs and monitoring, installation, external partner management and other. Each takes a one-time and a monthly amount. The values are yours to fill in and depend on vendor quotes and service agreements.</p>
-      <p><strong>AVD and SQL Managed Instance.</strong> AVD is estimated at 0.01 per vCPU per hour. AVD isn't among the services of disconnected operations, so it is excluded for L3. SQL Managed Instance pricing depends on the tier, the licensing model and the reservation term, and the monthly rate is spread over 730 hours. See <a href="https://azure.microsoft.com/en-us/pricing/details/azure-arc/data-services/" target="_blank" rel="noopener">Azure Arc data services pricing</a> and check the official pages for current prices.</p>
+      <p><strong>AVD and Azure Arc-enabled SQL Managed Instance.</strong> AVD is estimated at 0.01 per vCPU per hour. AVD isn't among the services of disconnected operations, so it is excluded for L3. Azure Arc-enabled SQL Managed Instance requires Azure connectivity and is excluded for L3 as well: its fields are hidden and it adds nothing to the totals. SQL Server in a VM is supported with disconnected operations; enter any applicable guest SQL Server licensing cost under Related costs &rarr; Other. In connected deployments the SQL Managed Instance pricing depends on the tier, the licensing model and the reservation term, and the monthly rate is spread over 730 hours. See <a href="https://azure.microsoft.com/en-us/pricing/details/azure-arc/data-services/" target="_blank" rel="noopener">Azure Arc data services pricing</a> and check the official pages for current prices.</p>
       <p><strong>No warranty.</strong> All information is provided "as is" with no warranties, express or implied. It does not represent official Microsoft documentation. Verify your agreements, product terms and quotes for accurate pricing.</p>
     </div></details>
   </section>
@@ -458,7 +458,7 @@
     <p><strong>Import from ODIN.</strong> The import reads a Sizer "Export JSON" file or a Designer "Export Configuration" file from <a href="https://azure.github.io/odinforazurelocal/" target="_blank" rel="noopener">ODIN for Azure Local</a>. The file is read in your browser and is not uploaded. It sets the deployment type, the node count, the workload vCPUs including future growth, the vCPU ratio, the host core reservation, the ODIN CPU, the capacity drives, the resiliency, the storage target, the SAN connectivity, the switch count and the AVD vCPUs. Designer files carry hardware and workload data only when the design was started from the Sizer. Tiered ODIN layouts are imported as their capacity drives only. Prices are not part of ODIN exports.</p>
     <p><strong>What is and isn't calculated.</strong> CPU, Storage Spaces Direct, SAN capacity and cost follow the V2 calculators unchanged. Multi-rack and small form factor get planning facts and a cost estimate only, because Microsoft sells the first as a fixed bill of materials and the second on a short list of devices, and neither calculator in the repository sizes them. Microsoft 365 Local is a workload that a certified partner sizes on hyperconverged or disaggregated hardware, so it has no entry of its own. The storage model is all-flash with a single drive type. PDF export is not part of this version.</p>
     <p><strong>N+1 and rack failures.</strong> The failover option reserves one node, as in the CPU calculator. It does not reserve a full rack for rack aware clusters.</p>
-    <p><strong>Pricing.</strong> Host fee rates (10 for L1, 20.10 for L2, 10 with an OEM license and external storage), the Windows Server subscription (23.30 per core), AVD (0.01 per vCPU per hour) and the SQL Managed Instance table are the fixed values from the Pricing calculator. They are read as amounts in the selected currency. Confirm them against the Azure Local pricing page and your agreement before quoting.</p>
+    <p><strong>Pricing.</strong> Host fee rates (10 for L1, 20.10 for L2, 10 with an OEM license and external storage), the Windows Server subscription (23.30 per core), AVD (0.01 per vCPU per hour) and the Azure Arc-enabled SQL Managed Instance table are the fixed values from the Pricing calculator. They are read as amounts in the selected currency. Confirm them against the Azure Local pricing page and your agreement before quoting.</p>
     <p><strong>CPU models.</strong> Not every CPU is sold on every OEM platform or validated for Azure Local. The catalog publishes CPU generations and cores per socket, so the model list per system is a match on those two values. Check availability with your hardware vendor.</p>
     <p><strong>No warranty.</strong> This is an unofficial tool, provided as is. It isn't Microsoft documentation and doesn't replace a vendor quote, a sizing review or the product terms.</p>
   </div></details>
@@ -1013,7 +1013,7 @@ function pricing(i) {
   const thirdMonthly = Object.values(rel).reduce((s, v) => s + v[1], 0);
   const avdVCPUs = isL3 || i.avdOff ? 0 : i.avdVCPUs, avdHours = isL3 || i.avdOff ? 0 : i.avdHours;
   const avdCost = avdVCPUs * AVD_RATE * avdHours;
-  const sqlVcores = i.sqlOff ? 0 : i.sqlVcores;
+  const sqlOff = isL3 || !!i.sqlOff, sqlVcores = sqlOff ? 0 : i.sqlVcores;
   const sqlMonthlyRate = SQL_PRICES[i.sqlTier][i.sqlLic][i.sqlTerm];
   const sqlHourlyRate = sqlMonthlyRate / 730;
   const sqlCost = sqlVcores * sqlHourlyRate * i.sqlHours;
@@ -1026,7 +1026,7 @@ function pricing(i) {
     sanVendor: i.sanVendor, sanCapacity, sanCost, sanMonthly, coresPerNode: i.coresPerNode, totalCores, billedCores,
     mgmtNodes, mgmtCoresNode, mgmtCores, mgmtNodeUnit: i.mgmtNodeUnit, mgmtNodesCost, hostRate, hostFeeWaived, hostFee,
     winMode: i.winMode, winMonthly, winOneTime, related: rel, thirdOneTime, thirdMonthly,
-    avdVCPUs, avdHours, avdCost, avdOff: isL3 || !!i.avdOff, sqlOff: !!i.sqlOff, sqlVcores, sqlHours: i.sqlHours, sqlTier: i.sqlTier, sqlLic: i.sqlLic,
+    avdVCPUs, avdHours, avdCost, avdOff: isL3 || !!i.avdOff, sqlOff, sqlVcores, sqlHours: i.sqlHours, sqlTier: i.sqlTier, sqlLic: i.sqlLic,
     sqlTerm: i.sqlTerm, sqlMonthlyRate, sqlHourlyRate, sqlCost, trialApplied: !!i.trial, trialEligibleMonthly, trialSavings,
     oneTimeTotal, monthlyTotal, yearlyTotal: oneTimeTotal + monthlyTotal * 12 - trialSavings,
     threeYearTotal: oneTimeTotal + monthlyTotal * 36 - trialSavings };
@@ -2616,7 +2616,7 @@ function renderOverview(o) {
   if (!(d.avdOff && d.sqlOff)) {
     sec("Azure services (monthly)");
     row("Azure Virtual Desktop", d.avdOff ? "not available with this deployment type" : d.avdVCPUs + " vCPUs x " + money(AVD_RATE) + " x " + d.avdHours + " h", money(d.avdCost));
-    row("SQL Managed Instance", d.sqlVcores + " vCores x " + money(d.sqlMonthlyRate) + " / 730 x " + d.sqlHours + " h (" + d.sqlTier + ", " + d.sqlLic + ", " + d.sqlTerm + ")", money(d.sqlCost));
+    row("Azure Arc-enabled SQL Managed Instance", d.sqlVcores + " vCores x " + money(d.sqlMonthlyRate) + " / 730 x " + d.sqlHours + " h (" + d.sqlTier + ", " + d.sqlLic + ", " + d.sqlTerm + ")", money(d.sqlCost));
   }
   sec("Totals");
   tot("One-time", money(d.oneTimeTotal));
@@ -2685,7 +2685,7 @@ function syncControls() {
     $("sanVendorInfo").textContent = "Supported models: " + v.models + ". " + (v.mpio ? "MPIO registration: " + v.mpio + ". " : "") + v.tuning;
   }
   const show = { mgmt: id === "disc" && $("incMgmt").checked, san: s.san, l3: id === "disc", win: id !== "sff", wincustom: id !== "sff" && $("winMode").value === "custom",
-    ahb: id === "hyper" || id === "rack", trial: id !== "sff", avd: id !== "disc" && id !== "multi" && id !== "sff", sql: id !== "multi" && id !== "sff" };
+    ahb: id === "hyper" || id === "rack", trial: id !== "sff", avd: id !== "disc" && id !== "multi" && id !== "sff", sql: id !== "disc" && id !== "multi" && id !== "sff" };
   root.querySelectorAll("[data-cost]").forEach(el => { el.hidden = !show[el.dataset.cost]; });
   $("licFields").hidden = id === "sff";
   $("svcFields").hidden = id === "multi" || id === "sff";
@@ -2697,7 +2697,7 @@ function syncControls() {
     disc: "The ODIN Sizer network model counts 2 ToR and 1 BMC switch per rack.", multi: "", sff: "" }[id];
   $("licHint").textContent = id === "hyper" || id === "rack" ? "" : id === "disc" ? "Azure Hybrid Benefit can't waive the L3 host fee. The 60-day trial covers the Windows Server subscription only."
     : "Azure Hybrid Benefit can't waive the L2 host fee.";
-  $("svcHint").textContent = id === "disc" ? "Azure Virtual Desktop isn't available with disconnected operations." : "";
+  $("svcHint").textContent = id === "disc" ? "Azure Virtual Desktop isn't available with disconnected operations. Azure Arc-enabled SQL Managed Instance requires Azure connectivity and is not included in this estimate. SQL Server in a VM is supported; enter any applicable guest SQL Server licensing cost under Related costs → Other." : "";
 }
 
 let last = null;
