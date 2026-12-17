@@ -369,7 +369,7 @@
       <p><strong>Reserved capacity.</strong> For multi-node clusters the calculator reserves the capacity of one capacity drive per node, so there is enough unallocated space for automatic repairs after a drive failure. Single-node clusters get no reserve. Real reserve behavior may differ, see the <a href="https://learn.microsoft.com/en-us/azure-stack/hci/concepts/plan-volumes#reserve-capacity" target="_blank" rel="noopener">Microsoft reserve capacity documentation</a>.</p>
       <p><strong>Infrastructure overhead.</strong> About 300 GB is reserved for infrastructure volumes: Infrastructure_1 (Arc Resource Bridge and AKS images, about 250 GB), ClusterPerformanceHistory (about 20 GB) and other system overhead (about 7 GB). These values are approximate and can change with the deployment.</p>
       <p><strong>Volume distribution.</strong> During cloud deployment the volumes in the storage pool (SU1_Pool) are assigned automatically. The usable capacity left after the infrastructure volumes is divided equally among the UserStorage volumes, one per node. These values are approximate and subject to change.</p>
-      <p><strong>Capacity target mode.</strong> The comparison lists the minimum drives per node that meet or exceed the target for each drive size. Sizes that would need more than 24 drives per node are marked as not feasible in standard servers.</p>
+      <p><strong>Capacity target mode.</strong> The comparison lists the minimum drives per node that meet or exceed the target for each drive size, starting at the two data drives per node that Microsoft requires. Drives below the 500 GB minimum are left out of the recommendation and the totals. Sizes that would need more than 24 drives per node are marked as not feasible in standard servers.</p>
       <p><strong>External SAN.</strong> Azure Local 2604 or later can use Fibre Channel or iSCSI block storage from supported arrays (Dell PowerStore, Everpure FlashArray, Hitachi VSP, HPE Alletra MP 10000, Lenovo ThinkSystem DS/DM/DG and NetApp ONTAP) next to Storage Spaces Direct (hyperconverged with external storage) or instead of it (disaggregated). SAN-backed CSVs must be NTFS, ReFS isn't supported for them, and each LUN backs a single CSV. The data reduction and the free space headroom are planning assumptions, so size the array with your storage vendor. The infrastructure volume sizes on the SAN follow the ODIN Sizer. See <a href="https://learn.microsoft.com/en-us/azure/azure-local/concepts/san-requirements" target="_blank" rel="noopener">supported SAN solutions</a> and <a href="https://learn.microsoft.com/en-us/azure/azure-local/deploy/enable-external-storage" target="_blank" rel="noopener">enable external storage on Azure Local</a>.</p>
       <p><strong>Disconnected operations.</strong> The management cluster is a dedicated cluster for the local control plane. Production needs 3 nodes, each with 6 (standard) or 8 (datacenter) SSD or NVMe data drives of at least 2 TB and a 960 GB boot drive. Smaller boot drives need extra data drives for the appliance. The deployment creates a thinly provisioned 2 TB infrastructure volume, which the calculator reserves in full. See <a href="https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-control-plane-appliance" target="_blank" rel="noopener">dedicated management cluster for disconnected operations</a>.</p>
       <p><strong>Other storage tools.</strong> For detailed Storage Spaces Direct sizing with tiered layouts, Armin Oberneder's <a href="https://s2d-calculator.com/" target="_blank" rel="noopener">s2d-calculator.com</a> goes further than this step, which models full-flash storage with a single drive type.</p>
@@ -456,7 +456,7 @@
     <p>Numbers in superscript point to this list. Microsoft Learn pages were read on 11 October 2026. The catalog systems are the ones listed as current in the Azure Local solutions catalog on <span id="alc-catDate"></span>.</p>
     <ol class="srcs" id="alc-srcs"></ol>
     <p><strong>Import from ODIN.</strong> The import reads a Sizer "Export JSON" file or a Designer "Export Configuration" file from <a href="https://azure.github.io/odinforazurelocal/" target="_blank" rel="noopener">ODIN for Azure Local</a>. The file is read in your browser and is not uploaded. It sets the deployment type, the node count, the workload vCPUs including future growth, the vCPU ratio, the host core reservation, the ODIN CPU, the capacity drives, the resiliency, the storage target, the SAN connectivity, the switch count and the AVD vCPUs. Designer files carry hardware and workload data only when the design was started from the Sizer. Tiered ODIN layouts are imported as their capacity drives only. Prices are not part of ODIN exports.</p>
-    <p><strong>What is and isn't calculated.</strong> CPU, Storage Spaces Direct, SAN capacity and cost follow the V2 calculators unchanged. Multi-rack and small form factor get planning facts and a cost estimate only, because Microsoft sells the first as a fixed bill of materials and the second on a short list of devices, and neither calculator in the repository sizes them. Microsoft 365 Local is a workload that a certified partner sizes on hyperconverged or disaggregated hardware, so it has no entry of its own. The storage model is all-flash with a single drive type. PDF export is not part of this version.</p>
+    <p><strong>What is and isn't calculated.</strong> CPU, Storage Spaces Direct, SAN capacity and cost follow the V2 calculators. The capacity target mode also applies the Microsoft minimum of two data drives per node with at least 500 GB each. Multi-rack and small form factor get planning facts and a cost estimate only, because Microsoft sells the first as a fixed bill of materials and the second on a short list of devices, and neither calculator in the repository sizes them. Microsoft 365 Local is a workload that a certified partner sizes on hyperconverged or disaggregated hardware, so it has no entry of its own. The storage model is all-flash with a single drive type. PDF export is not part of this version.</p>
     <p><strong>N+1 and rack failures.</strong> The failover option reserves one node, as in the CPU calculator. It does not reserve a full rack for rack aware clusters.</p>
     <p><strong>Pricing.</strong> Host fee rates (10 for L1, 20.10 for L2, 10 with an OEM license and external storage), the Windows Server subscription (23.30 per core), AVD (0.01 per vCPU per hour) and the Azure Arc-enabled SQL Managed Instance table are the fixed values from the Pricing calculator. They are read as amounts in the selected currency. Confirm them against the Azure Local pricing page and your agreement before quoting.</p>
     <p><strong>CPU models.</strong> Not every CPU is sold on every OEM platform or validated for Azure Local. The catalog publishes CPU generations and cores per socket, so the model list per system is a match on those two values. Check availability with your hardware vendor.</p>
@@ -756,7 +756,7 @@ const ALDO_PROFILES = {
   datacenter: { label: "Datacenter", drives: 8, memoryGB: 512, usage: "large datacenter scale, 1000+ nodes" }
 };
 const COMMON_SIZES = [0.96, 1.92, 3.84, 7.68, 15.36, 30.72];
-const MAX_DRIVES = 24;
+const MAX_DRIVES = 24, MIN_DRIVES = 2, MIN_DRIVE_TB = 0.5;
 const INFRA_OVERHEAD = 0.30;
 const SAN_INFRA = [{ name: "Infrastructure_1", tb: 0.256 }, { name: "ClusterPerfHistory", tb: 0.020 }];
 const WINDOWS_RATE = 23.30, AVD_RATE = 0.01;
@@ -924,11 +924,12 @@ function calcReverse(nodes, driveCap, targetNetUsable, resId, extraTB, minDrives
   d.targetUsable = d.netUsable - extraTB;
   return d;
 }
-/* target mode: one row per drive size, the best row is the feasible one with the least headroom */
+/* target mode: one row per drive size, the best row is the feasible one with the least headroom. Drives below minDriveTB are never feasible */
 function reverseTable(nodes, sizes, target, resId, extraTB, minDrives, minDriveTB) {
   const rows = sizes.map(sz => {
     const r = calcReverse(nodes, sz, target, resId, extraTB, minDrives);
-    if (minDriveTB && sz < minDriveTB) r.feasible = false;
+    r.tooSmall = sz < (minDriveTB || 0);
+    if (r.tooSmall) r.feasible = false;
     r.headroom = r.targetUsable - target;
     r.meets = r.targetUsable >= target;
     return r;
@@ -2253,7 +2254,7 @@ function calculate() {
       if (custom > 0 && !sizes.includes(custom)) sizes.push(custom);
       sizes.sort((a, b) => a - b);
       out.target = Math.max(num("target"), 0.1);
-      out.rev = reverseTable(nodes, sizes, out.target, resId, 0, 0, 0);
+      out.rev = reverseTable(nodes, sizes, out.target, resId, 0, MIN_DRIVES, MIN_DRIVE_TB);
       out.st = out.rev.find(r => r.best) || null;
     }
   }
@@ -2472,8 +2473,8 @@ function sanHtml(p) {
 }
 function s2dHtml(d, title, warnDrives) {
   const m = [];
-  if (warnDrives && d.nodes > 0 && d.drivesPerNode < 2) m.push(["warn", "Microsoft asks for at least two data drives per machine." + ref(2)]);
-  if (warnDrives && d.driveCap < 0.5) m.push(["warn", "Data drives need a capacity of at least 500 GB." + ref(2)]);
+  if (warnDrives && d.nodes > 0 && d.drivesPerNode < MIN_DRIVES) m.push(["warn", "Microsoft asks for at least two data drives per machine." + ref(2)]);
+  if (warnDrives && d.driveCap < MIN_DRIVE_TB) m.push(["warn", "Data drives need a capacity of at least 500 GB." + ref(2)]);
   return (title ? H3(title) : "") + kv([
     ["Drives", d.nodes + " x " + d.drivesPerNode + " x " + fmtTB(d.driveCap)],
     ["Resiliency", resiliencyName(d.resId) + " (" + (d.efficiency * 100).toFixed(1) + "%)"],
@@ -2492,12 +2493,14 @@ function s2dHtml(d, title, warnDrives) {
 function renderStorage(o) {
   let h = "";
   if (o.rev) {
+    const small = o.rev.filter(r => r.tooSmall), over = o.rev.some(r => !r.tooSmall && !r.feasible);
     h += H3("Drives needed for " + fmtTB(o.target) + " with " + resiliencyName(o.resId).toLowerCase()) + '<div class="tw"><table><thead><tr><th>Drive</th><th class="v">Per node</th><th class="v">Total</th><th class="v">Total raw</th><th class="v">Net usable</th><th class="v">Headroom</th></tr></thead><tbody>' +
-      o.rev.map(r => '<tr class="' + (!r.feasible ? "no" : r.best ? "best" : "") + '"><td>' + r.driveCap + ' TB</td><td class="v">' + r.drivesPerNode + (r.feasible ? "" : " *") + '</td><td class="v">' + (r.feasible ? r.drivesPerNode * r.nodes : "-") +
+      o.rev.map(r => r.tooSmall ? '<tr class="no"><td>' + r.driveCap + ' TB</td><td colspan="5">below the 500 GB minimum</td></tr>' : '<tr class="' + (!r.feasible ? "no" : r.best ? "best" : "") + '"><td>' + r.driveCap + ' TB</td><td class="v">' + r.drivesPerNode + (r.feasible ? "" : " *") + '</td><td class="v">' + (r.feasible ? r.drivesPerNode * r.nodes : "-") +
         '</td><td class="v">' + fmtTB(r.totalRaw) + '</td><td class="v">' + fmtTB(r.targetUsable) + '</td><td class="v">' + (r.feasible && r.meets ? "+" + fmtTB(r.headroom) : "n/a") + "</td></tr>").join("") +
-      "</tbody></table></div>" + '<p class="hint">The highlighted row meets the target with the least spare capacity and is the one used in the totals. Rows marked * need more than ' + MAX_DRIVES + " drives per node.</p>";
+      "</tbody></table></div>" + '<p class="hint">The highlighted row meets the target with the least spare capacity and is the one used in the totals. The minimum is ' + MIN_DRIVES + " data drives per node." + (over ? " Rows marked * need more than " + MAX_DRIVES + " drives per node." : "") + "</p>";
+    if (small.length) h += '<ul class="msgs"><li class="warn">' + small.map(r => r.driveCap + " TB").join(", ") + " drives are left out of the recommendation and the totals. Data drives need a capacity of at least 500 GB." + ref(2) + "</li></ul>";
     if (!o.rev.length) h += '<ul class="msgs"><li class="warn">Select at least one drive size to compare.</li></ul>';
-    else if (!o.st) h += '<ul class="msgs"><li class="warn">No selected drive size reaches the target within ' + MAX_DRIVES + " drives per node. Add nodes or a larger drive.</li></ul>";
+    else if (!o.st && over) h += '<ul class="msgs"><li class="warn">No selected drive size reaches the target within ' + MAX_DRIVES + " drives per node. Add nodes or a larger drive.</li></ul>";
   } else if (o.st) h += s2dHtml(o.st, o.id === "disc" ? "Workload cluster" : "", true);
   if (o.san) {
     h += (h ? "<hr>" : "") + sanHtml(o.san);
