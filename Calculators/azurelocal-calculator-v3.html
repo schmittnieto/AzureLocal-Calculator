@@ -428,7 +428,7 @@
       <p><strong>What the estimate includes.</strong> The cost step is for information only. It covers the infrastructure price (nodes and switches, one-time), the license price (host fee and Windows Server), the SAN system for the L2 models (array price one-time, support monthly), related costs for external services such as backup or security software, and the Azure Virtual Desktop and Azure Arc-enabled SQL Managed Instance usage. Real costs vary with vendor quotes, hardware configurations and licensing agreements.</p>
       <p><strong>Deployment models.</strong> L1 applies to cloud-connected hyperconverged deployments without external storage. L2 applies to disaggregated deployments with SAN storage (up to 64 machines), to hyperconverged deployments with external storage and to multi-rack. Both L2 cases use the 20.10 per core per month host fee. An Azure Local OEM license with external storage uses the listed 10 per core per month special rate. L3 applies to disconnected operations with a locally hosted control plane. Microsoft does not publish an L3 host fee, so the calculator needs a planning rate or an account-specific quote from you. L3 is licensed per physical core on an annual capacity term, billed monthly, and includes the cores of the dedicated management cluster that runs the control plane. That is why the management cluster nodes and cores are added and no trial is applied to the L3 host fee. See the <a href="https://azure.microsoft.com/en-us/pricing/details/azure-local/#pricing" target="_blank" rel="noopener">Azure Local pricing page</a>, the <a href="https://learn.microsoft.com/en-us/azure/azure-local/overview/disaggregated-overview" target="_blank" rel="noopener">disaggregated deployment overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview" target="_blank" rel="noopener">disconnected operations overview</a>.</p>
       <p><strong>Currency.</strong> The fixed Azure rates are treated as amounts in the selected currency. Choosing a currency does not convert anything.</p>
-      <p><strong>Free trial.</strong> Azure Local host fees and the Windows Server subscription are free for the first 60 days after registration. The term totals subtract two months of the eligible fees when the trial option is on.</p>
+      <p><strong>Free trial.</strong> Azure Local host fees and the Windows Server subscription are free for the first 60 days after registration. The term totals subtract two months of the eligible fees when the trial option is on. Disconnected operations (L3) gets no trial deduction: Microsoft documents the 60-day trial for connected deployments, and the limited 2-month trial of disconnected operations is a separate pricing model next to the annual term.</p>
       <p><strong>Azure Hybrid Benefit.</strong> Azure Hybrid Benefit can waive the Azure Local host fee only for L1 cloud-connected hyperconverged deployments without external storage. It does not waive the L2 host fee, including disaggregated deployments with SAN storage, or the L3 host fee, but it can still cover Windows Server VMs. Eligible customers can exchange Windows Server Datacenter core licenses with active Software Assurance through Enterprise Agreement or CSP to waive the L1 host fee and the Windows Server subscription. See the <a href="https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/EAEAS" target="_blank" rel="noopener">Microsoft Product Terms (EA/CSP)</a>, the <a href="https://www.microsoft.com/licensing/terms/productoffering/WindowsServerStandardDatacenterEssentials/SS" target="_blank" rel="noopener">Product Terms for Windows Server</a> and <a href="https://learn.microsoft.com/en-us/windows-server/get-started/azure-hybrid-benefit?tabs=azure-local#getting-azure-hybrid-benefit" target="_blank" rel="noopener">Azure Hybrid Benefit for Windows Server</a>. The Product Terms override general documentation.</p>
       <p><strong>Windows Server license.</strong> By default a Windows Server guest fee of 23.30 per core per month applies, unless you waive it or enter custom pricing per node. Confirm eligibility and final costs with your licensing provider.</p>
       <p><strong>Related costs.</strong> The related costs are split into backup, logs and monitoring, installation, external partner management and other. Each takes a one-time and a monthly amount. The values are yours to fill in and depend on vendor quotes and service agreements.</p>
@@ -1020,15 +1020,17 @@ function pricing(i) {
   const sqlCost = sqlVcores * sqlHourlyRate * i.sqlHours;
   const oneTimeTotal = hwCost + winOneTime + thirdOneTime;
   const monthlyTotal = hostFee + winMonthly + thirdMonthly + avdCost + sqlCost + sanMonthly;
-  const trialEligibleMonthly = (isL3 ? 0 : hostFee) + (i.winMode === "default" ? winMonthly : 0);
-  const trialSavings = i.trial ? trialEligibleMonthly * 2 : 0;
+  /* no 60-day trial for L3: Microsoft documents it only for connected deployments */
+  const trialOn = !isL3 && !!i.trial;
+  const trialEligibleMonthly = isL3 ? 0 : hostFee + (i.winMode === "default" ? winMonthly : 0);
+  const trialSavings = trialOn ? trialEligibleMonthly * 2 : 0;
   return { model, deploymentLabel: deployment.label, isL2, isL3, needsRate, noHostFee: !!i.noHostFee,
     nodes: i.nodes, nodeUnit: i.nodeUnit, nodesCost, switches: i.switches, switchUnit: i.switchUnit, switchCost, hwCost,
     sanVendor: i.sanVendor, sanCapacity, sanCost, sanMonthly, coresPerNode: i.coresPerNode, totalCores, billedCores,
     mgmtNodes, mgmtCoresNode, mgmtCores, mgmtNodeUnit: i.mgmtNodeUnit, mgmtNodesCost, hostRate, hostFeeWaived, hostFee,
     winMode: i.winMode, winMonthly, winOneTime, related: rel, thirdOneTime, thirdMonthly,
     avdVCPUs, avdHours, avdCost, avdOff: isL3 || !!i.avdOff, sqlOff, sqlVcores, sqlHours: i.sqlHours, sqlTier: i.sqlTier, sqlLic: i.sqlLic,
-    sqlTerm: i.sqlTerm, sqlMonthlyRate, sqlHourlyRate, sqlCost, trialApplied: !!i.trial, trialEligibleMonthly, trialSavings,
+    sqlTerm: i.sqlTerm, sqlMonthlyRate, sqlHourlyRate, sqlCost, trialApplied: trialOn, trialEligibleMonthly, trialSavings,
     oneTimeTotal, monthlyTotal, yearlyTotal: oneTimeTotal + monthlyTotal * 12 - trialSavings,
     threeYearTotal: oneTimeTotal + monthlyTotal * 36 - trialSavings };
 }
@@ -2610,7 +2612,7 @@ function renderOverview(o) {
   if (o.id !== "sff") {
     if (d.winMode === "custom") { row("Windows license (monthly)", money(d.nodes ? d.winMonthly / d.nodes : 0) + " x " + d.nodes + " nodes", money(d.winMonthly)); row("Windows license (one-time)", money(d.nodes ? d.winOneTime / d.nodes : 0) + " x " + d.nodes + " nodes", money(d.winOneTime)); }
     else row("Windows Server subscription", d.winMode === "waived" ? "waived" : d.totalCores + " cores x " + money(WINDOWS_RATE), money(d.winMonthly));
-    row("Free 60-day trial", !d.trialApplied ? "not applied" : d.isL3 ? "Windows subscription only, L3 is billed on an annual capacity term" : "2 months of eligible host and Windows subscription fees", d.trialSavings > 0 ? "-" + money(d.trialSavings) : money(0));
+    row("Free 60-day trial", d.isL3 ? "not applied, the 60-day trial is documented for connected deployments only" : !d.trialApplied ? "not applied" : "2 months of eligible host and Windows subscription fees", d.trialSavings > 0 ? "-" + money(d.trialSavings) : money(0));
   }
   sec("Related costs");
   if (o.san) row("SAN support (monthly)", "user-defined", money(d.sanMonthly));
@@ -2688,7 +2690,7 @@ function syncControls() {
     $("sanVendorInfo").textContent = "Supported models: " + v.models + ". " + (v.mpio ? "MPIO registration: " + v.mpio + ". " : "") + v.tuning;
   }
   const show = { mgmt: id === "disc" && $("incMgmt").checked, san: s.san, l3: id === "disc", win: id !== "sff", wincustom: id !== "sff" && $("winMode").value === "custom",
-    ahb: id === "hyper" || id === "rack", trial: id !== "sff", avd: id !== "disc" && id !== "multi" && id !== "sff", sql: id !== "disc" && id !== "multi" && id !== "sff" };
+    ahb: id === "hyper" || id === "rack", trial: id !== "sff" && id !== "disc", avd: id !== "disc" && id !== "multi" && id !== "sff", sql: id !== "disc" && id !== "multi" && id !== "sff" };
   root.querySelectorAll("[data-cost]").forEach(el => { el.hidden = !show[el.dataset.cost]; });
   $("licFields").hidden = id === "sff";
   $("svcFields").hidden = id === "multi" || id === "sff";
@@ -2698,7 +2700,7 @@ function syncControls() {
     hybrid: "The ODIN Sizer network model counts 2 ToR and 1 BMC switch per rack.",
     disagg: "The ODIN Sizer network model counts 2 ToR and 1 BMC switch per rack, plus 2 FC switches per rack for a Fibre Channel SAN and the spine switches.",
     disc: "The ODIN Sizer network model counts 2 ToR and 1 BMC switch per rack.", multi: "", sff: "" }[id];
-  $("licHint").textContent = id === "hyper" || id === "rack" ? "" : id === "disc" ? "Azure Hybrid Benefit can't waive the L3 host fee. The 60-day trial covers the Windows Server subscription only."
+  $("licHint").textContent = id === "hyper" || id === "rack" ? "" : id === "disc" ? "Azure Hybrid Benefit can't waive the L3 host fee. The 60-day trial isn't applied: Microsoft documents it for connected deployments only. Disconnected operations has its own limited 2-month trial as an alternative to the annual term."
     : "Azure Hybrid Benefit can't waive the L2 host fee.";
   $("svcHint").textContent = id === "disc" ? "Azure Virtual Desktop isn't available with disconnected operations. Azure Arc-enabled SQL Managed Instance requires Azure connectivity and is not included in this estimate. SQL Server in a VM is supported; enter any applicable guest SQL Server licensing cost under Related costs → Other." : "";
 }
