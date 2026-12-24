@@ -426,7 +426,7 @@
     </div>
     <details class="notes in"><summary>Notes and disclaimers for cost</summary><div>
       <p><strong>What the estimate includes.</strong> The cost step is for information only. It covers the infrastructure price (nodes and switches, one-time), the license price (host fee and Windows Server), the SAN system for the L2 models (array price one-time, support monthly), related costs for external services such as backup or security software, and the Azure Virtual Desktop and Azure Arc-enabled SQL Managed Instance usage. Real costs vary with vendor quotes, hardware configurations and licensing agreements.</p>
-      <p><strong>Deployment models.</strong> L1 applies to cloud-connected hyperconverged deployments without external storage. L2 applies to disaggregated deployments with SAN storage (up to 64 machines), to hyperconverged deployments with external storage and to multi-rack. Both L2 cases use the 20.10 per core per month host fee. An Azure Local OEM license with external storage uses the listed 10 per core per month special rate. L3 applies to disconnected operations with a locally hosted control plane. Microsoft does not publish an L3 host fee, so the calculator needs a planning rate or an account-specific quote from you. L3 is licensed per physical core on an annual capacity term, billed monthly, and includes the cores of the dedicated management cluster that runs the control plane. That is why the management cluster nodes and cores are added and no trial is applied to the L3 host fee. See the <a href="https://azure.microsoft.com/en-us/pricing/details/azure-local/#pricing" target="_blank" rel="noopener">Azure Local pricing page</a>, the <a href="https://learn.microsoft.com/en-us/azure/azure-local/overview/disaggregated-overview" target="_blank" rel="noopener">disaggregated deployment overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview" target="_blank" rel="noopener">disconnected operations overview</a>.</p>
+      <p><strong>Deployment models.</strong> L1 applies to cloud-connected hyperconverged deployments without external storage. L2 applies to disaggregated deployments with SAN storage (up to 64 machines), to hyperconverged deployments with external storage and to multi-rack. Both L2 cases use the 20.10 per core per month host fee. An Azure Local OEM license with external storage uses the listed 10 per core per month special rate. L3 applies to disconnected operations with a locally hosted control plane. Microsoft does not publish an L3 host fee, so the calculator needs a planning rate or an account-specific quote from you. L3 is licensed per physical core on an annual capacity term, billed monthly, and includes the cores of the dedicated management cluster that runs the control plane. That is why the management cluster nodes and cores are added and no trial is applied to the L3 host fee. While the L3 rate is empty, the monthly, 1-year and 3-year amounts are labeled as subtotals without the L3 host fee. See the <a href="https://azure.microsoft.com/en-us/pricing/details/azure-local/#pricing" target="_blank" rel="noopener">Azure Local pricing page</a>, the <a href="https://learn.microsoft.com/en-us/azure/azure-local/overview/disaggregated-overview" target="_blank" rel="noopener">disaggregated deployment overview</a> and the <a href="https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-overview" target="_blank" rel="noopener">disconnected operations overview</a>.</p>
       <p><strong>Currency.</strong> The fixed Azure rates are treated as amounts in the selected currency. Choosing a currency does not convert anything.</p>
       <p><strong>Free trial.</strong> Azure Local host fees and the Windows Server subscription are free for the first 60 days after registration. The term totals subtract two months of the eligible fees when the trial option is on. Disconnected operations (L3) gets no trial deduction: Microsoft documents the 60-day trial for connected deployments, and the limited 2-month trial of disconnected operations is a separate pricing model next to the annual term.</p>
       <p><strong>Azure Hybrid Benefit.</strong> Azure Hybrid Benefit can waive the Azure Local host fee only for L1 cloud-connected hyperconverged deployments without external storage. It does not waive the L2 host fee, including disaggregated deployments with SAN storage, or the L3 host fee, but it can still cover Windows Server VMs. Eligible customers can exchange Windows Server Datacenter core licenses with active Software Assurance through Enterprise Agreement or CSP to waive the L1 host fee and the Windows Server subscription. See the <a href="https://www.microsoft.com/licensing/terms/productoffering/MicrosoftAzure/EAEAS" target="_blank" rel="noopener">Microsoft Product Terms (EA/CSP)</a>, the <a href="https://www.microsoft.com/licensing/terms/productoffering/WindowsServerStandardDatacenterEssentials/SS" target="_blank" rel="noopener">Product Terms for Windows Server</a> and <a href="https://learn.microsoft.com/en-us/windows-server/get-started/azure-hybrid-benefit?tabs=azure-local#getting-azure-hybrid-benefit" target="_blank" rel="noopener">Azure Hybrid Benefit for Windows Server</a>. The Product Terms override general documentation.</p>
@@ -2112,6 +2112,9 @@ const SOURCES = [
   ["Azure Local solutions catalog", "https://azurelocalsolutions.azure.microsoft.com/#/catalog"],
   ["Microsoft 365 Local on Azure Local", "https://learn.microsoft.com/en-us/azure/azure-sovereign-clouds/private/m365-local/microsoft-365-local-overview"]
 ];
+/* without an L3 rate the host fee is missing, so term amounts are subtotals and not totals */
+const NO_L3 = ", without the L3 host fee";
+const costLabel = (d, t) => d.needsRate ? t.replace("total", "subtotal").replace(" after the trial", " subtotal") + NO_L3 : t;
 const ref = (...ns) => "<sup>" + ns.map(n => '<a href="' + SOURCES[n - 1][1] + '" target="_blank" rel="noopener" title="' + esc(SOURCES[n - 1][0]) + '">' + n + "</a>").join("") + "</sup>";
 
 /* ---------- deployment types ---------- */
@@ -2513,14 +2516,14 @@ function renderStorage(o) {
 }
 function renderCost(o) {
   const d = o.pr, m = [];
-  if (d.needsRate) m.push(["warn", "Enter the L3 host fee to include it. Until then the totals leave it out."]);
+  if (d.needsRate) m.push(["warn", "Enter the L3 host fee per core. Until then the monthly, 1-year and 3-year amounts are subtotals without the L3 host fee, not final totals."]);
   if (d.noHostFee) m.push(["info", "No host fee is included, because none is published for small form factor."]);
   if (o.id === "multi") m.push(["info", "The SAN and network devices are part of the multi-rack bill of materials. Put the rack price into the price per machine or under related costs."]);
   let h = kv([
     ["One-time", money(d.oneTimeTotal)],
-    ["Monthly after the trial", money(d.monthlyTotal)],
-    ["1-year total", money(d.yearlyTotal)],
-    ["3-year total", money(d.threeYearTotal), true]]);
+    [costLabel(d, "Monthly after the trial"), money(d.monthlyTotal)],
+    [costLabel(d, "1-year total"), money(d.yearlyTotal)],
+    [costLabel(d, "3-year total"), money(d.threeYearTotal), true]]);
   if (m.length) h += '<ul class="msgs">' + msgs(m) + "</ul>";
   h += bar("One-time cost", [["Nodes", d.nodesCost, "--s1", money(d.nodesCost)], ["Switches", d.switchCost, "--s2", money(d.switchCost)], ["Windows licenses", d.winOneTime, "--s4", money(d.winOneTime)],
     ["Related", d.thirdOneTime, "--s7", money(d.thirdOneTime)], ["SAN array", d.sanCost, "--s0", money(d.sanCost)]], "one-time cost");
@@ -2625,9 +2628,9 @@ function renderOverview(o) {
   }
   sec("Totals");
   tot("One-time", money(d.oneTimeTotal));
-  tot("Monthly after the trial", money(d.monthlyTotal));
-  tot("1-year total", "one-time + 12 x monthly - trial = " + money(d.yearlyTotal));
-  tot("3-year total", "one-time + 36 x monthly - trial = " + money(d.threeYearTotal));
+  tot(costLabel(d, "Monthly after the trial"), money(d.monthlyTotal));
+  tot(costLabel(d, "1-year total"), "one-time + 12 x monthly - trial = " + money(d.yearlyTotal));
+  tot(costLabel(d, "3-year total"), "one-time + 36 x monthly - trial = " + money(d.threeYearTotal));
   }
   $("ov").innerHTML = '<thead><tr><th>Item</th><th>Calculation</th><th class="v">Value</th></tr></thead><tbody>' + R.join("") + "</tbody>";
 }
@@ -2723,7 +2726,7 @@ function renderAll() {
     [o.id === "sff" ? "Devices" : "Nodes", o.nodes + (o.mgmtOn ? " + " + o.mNodes + " mgmt" : "")],
     ["Physical cores", cores === null ? "n/a" : cores],
     [o.id === "hybrid" ? "Usable, S2D + SAN" : o.id === "disagg" ? "SAN workload capacity" : "Net usable storage", usable === null ? "n/a" : fmtTB(usable)],
-    ["3-year total", on.cost ? money(o.pr.threeYearTotal) : "n/a"]
+    [on.cost && o.pr.needsRate ? "3-year subtotal, no L3 host fee" : "3-year total", on.cost ? money(o.pr.threeYearTotal) : "n/a"]
   ].map(x => '<div class="stat"><span>' + x[0] + "</span><b>" + x[1] + "</b></div>").join("");
   renderSolution(o);
 }
@@ -2852,7 +2855,7 @@ function costCharts(d) {
     chart(key, { type: "bar", title, format: money, axisFormat: axis, categories: base.filter((_, i) => keep[i]),
       series: raw.filter(s => s.data.some(x => x > 0)).map(s => ({ label: s.label, color: s.color, data: s.data.filter((_, i) => keep[i]) })) });
   };
-  chart("total", { type: "bar", title: "Cost Summary", legend: false, format: money, axisFormat: axis,
+  chart("total", { type: "bar", title: "Cost Summary" + (d.needsRate ? NO_L3 : ""), legend: false, format: money, axisFormat: axis,
     categories: ["One-Time", "Monthly After Trial", "1-Year Est.", "3-Year Est."], series: [{ label: "Cost", color: C3D_COLORS.blue, data: [d.oneTimeTotal, d.monthlyTotal, d.yearlyTotal, d.threeYearTotal] }] });
   stacked("one", "One-Time Breakdown", ["Hardware", "Windows License", "Third-Party"], [
     { label: "Nodes", color: C3D_COLORS.blue, data: [d.nodesCost, 0, 0] }, { label: "Switches", color: C3D_COLORS.orange, data: [d.switchCost, 0, 0] },

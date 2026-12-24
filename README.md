@@ -1,12 +1,12 @@
 # AzureLocal-Calculator
 
-AzureLocal-Calculator is a repository that provides interactive, web-based calculators for estimating compute, storage and cost in an Azure Local environment. The current version is the **Azure Local Calculator V3**, which sizes all three on a single page. The separate Storage, CPU and Pricing calculators stay in the repo as V2 (previous) and V1 (legacy).
+AzureLocal-Calculator is a repository that provides interactive, web-based calculators for estimating compute, storage and cost in an Azure Local environment. The current version is the **Azure Local Calculator V3**, which sizes all three on a single page. The separate Storage, CPU and Pricing calculators (V1 and V2) stay in the repo as legacy versions and are no longer maintained.
 
 The calculators are organized under the `Calculators` directory and are also available for interactive use on my blog: [Azure Local Calculator](https://schmitt-nieto.com/azurelocal-calculator/).
 
 > [!IMPORTANT]
 > The original Storage Calculator (V1) is now outdated. [Armin](https://www.linkedin.com/in/aoberneder/) has created a much better dedicated tool. I recommend using his calculator for storage sizing: [s2d-calculator.com](https://s2d-calculator.com/).
-> The Storage Calculator V2 included in this repo offers an improved in-house alternative with multi-tier and multi-platform support.
+> The Storage Calculator V2 included in this repo adds multi-tier and multi-platform support, but it is a legacy version too.
 
 ---
 
@@ -40,7 +40,7 @@ A summary bar stays at the top while you scroll. It shows the deployment type, t
 - **Work out** selector: switch Compute, Storage or Cost off to work on the other parts alone. With Compute off, you enter the node count and the cores per node yourself
 - **Compute**: VM count, vCPUs per VM, vCPU to core ratio, host overhead and N+1, node types from the Azure Local solutions catalog, socket count and the "I know my nodes" and "I know my CPU" modes with CPU recommendation cards. For disconnected operations the management cluster gets its own node type, profile (standard or datacenter), ratio and N+1 setting
 - **Storage**: "I know my drives" or "I have a capacity target" for Storage Spaces Direct with the resiliency options. The capacity target never recommends fewer than two data drives per node or drives below 500 GB, the Microsoft minimums. External SAN takes the vendor, Fibre Channel or iSCSI, one LUN per CSV, data reduction and free space headroom. Disconnected operations adds the data drives of the management cluster
-- **Cost**: currency (EUR, USD, GBP, CHF), node, switch, management node and SAN prices, the host fee of the selected model (L1, L2, OEM license with external storage or L3 with your quoted rate), Windows Server guest licensing, Azure Hybrid Benefit for L1, the 60-day trial (not applied to disconnected operations), related costs, AVD and Azure Arc-enabled SQL Managed Instance. Both services are left out of disconnected operations (L3): Azure Arc-enabled SQL Managed Instance requires Azure connectivity, so its fields are hidden there and it adds nothing to the totals. SQL Server in a VM is supported, and any applicable guest SQL Server licensing cost goes under Related costs, Other
+- **Cost**: currency (EUR, USD, GBP, CHF), node, switch, management node and SAN prices, the host fee of the selected model (L1, L2, OEM license with external storage or L3 with your quoted rate, and until you enter it the term amounts are labeled as subtotals without the L3 host fee), Windows Server guest licensing, Azure Hybrid Benefit for L1, the 60-day trial (not applied to disconnected operations), related costs, AVD and Azure Arc-enabled SQL Managed Instance. Both services are left out of disconnected operations (L3): Azure Arc-enabled SQL Managed Instance requires Azure connectivity, so its fields are hidden there and it adds nothing to the totals. SQL Server in a VM is supported, and any applicable guest SQL Server licensing cost goes under Related costs, Other
 - **Solution**: a 3D hardware view with the racks, nodes, failover node, management nodes, switches and SAN array, plus 3D charts for core allocation, cores per node, volume distribution, the SAN capacity plan and cost. Drag to turn a view, double-click to reset it, hover or tap a part for its values
 - **Full overview** table with every calculation
 - **Sources**: superscript numbers next to the values point to a numbered list of the Microsoft Learn pages and catalog entries they come from
@@ -58,9 +58,12 @@ Limitations:
 
 ---
 
-## Storage, CPU and Pricing Calculators (V1 and V2)
+## Storage, CPU and Pricing Calculators (V1 and V2, legacy)
 
-These are the separate calculators that came before V3. V2 is the previous version and V1 is legacy.
+These are the separate calculators that came before V3. Both V1 and V2 are legacy: they are no longer maintained and stay in the repo for reference. Use V3 for new estimates.
+
+> [!WARNING]
+> Fixes made in V3 are not applied to V2. Known differences: for disconnected operations (L3) the Pricing Calculator V2 still adds Azure Arc-enabled SQL Managed Instance and subtracts a 60-day trial of the Windows Server subscription, and the capacity target mode of the Storage Calculator V2 does not apply the Microsoft minimum of two data drives per node with at least 500 GB each. Each V2 file shows a legacy notice at the top.
 
 ### Storage Calculator
 
@@ -210,13 +213,13 @@ AzureLocal-Calculator/
 ├── Calculators/
 │   ├── StorageCalculator/
 │   │   ├── StorageCalculator.html       # V1 (legacy)
-│   │   └── StorageCalculatorV2.html     # V2 (previous)
+│   │   └── StorageCalculatorV2.html     # V2 (legacy)
 │   ├── CPUCalculator/
 │   │   ├── CPUCalculator.html           # V1 (legacy)
-│   │   └── CPUCalculatorV2.html         # V2 (previous)
+│   │   └── CPUCalculatorV2.html         # V2 (legacy)
 │   ├── PricingCalculator/
 │   │   ├── PricingCalculator.html       # V1 (legacy)
-│   │   └── PricingCalculatorV2.html     # V2 (previous)
+│   │   └── PricingCalculatorV2.html     # V2 (legacy)
 │   └── azurelocal-calculator-v3.html    # V3 (current): compute, storage and cost on one page
 ├── README.md
 └── LICENSE
